@@ -293,7 +293,8 @@ bool vtkF3DImguiObserver::MouseWheelForward(vtkObject* caller, unsigned long, vo
     ImGuiIO& io = ImGui::GetIO();
     this->UpdateModifiers(that);
     io.AddMouseWheelEvent(0.f, 1.f);
-    this->RenderUI(that);
+    // RenderUI is not called here on purpose: each call swaps buffers, so fast scrolling
+    // would queue up one blocking frame per wheel event. The event loop renders the UI.
     return io.WantCaptureMouse;
   }
   return false;
@@ -308,7 +309,8 @@ bool vtkF3DImguiObserver::MouseWheelBackward(vtkObject* caller, unsigned long, v
     ImGuiIO& io = ImGui::GetIO();
     this->UpdateModifiers(that);
     io.AddMouseWheelEvent(0.f, -1.f);
-    this->RenderUI(that);
+    // RenderUI is not called here on purpose: each call swaps buffers, so fast scrolling
+    // would queue up one blocking frame per wheel event. The event loop renders the UI.
     return io.WantCaptureMouse;
   }
   return false;

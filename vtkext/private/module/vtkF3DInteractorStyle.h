@@ -81,6 +81,16 @@ public:
   void Dolly() override;
   ///@}
 
+  ///@{
+  /**
+   * Overridden to dolly without StartDolly/EndDolly, as EndDolly renders synchronously on every
+   * wheel event, which blocks on vsync and makes fast scrolling lag.
+   * The render is requested through InteractionEvent instead.
+   */
+  void OnMouseWheelForward() override;
+  void OnMouseWheelBackward() override;
+  ///@}
+
   /**
    * Dolly the renderer's camera to a specific point
    */

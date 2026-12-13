@@ -221,6 +221,34 @@ void vtkF3DInteractorStyle::Pan()
 }
 
 //----------------------------------------------------------------------------
+void vtkF3DInteractorStyle::OnMouseWheelForward()
+{
+  this->FindPokedRenderer(
+    this->Interactor->GetEventPosition()[0], this->Interactor->GetEventPosition()[1]);
+  if (this->CurrentRenderer == nullptr)
+  {
+    return;
+  }
+  this->GrabFocus(this->EventCallbackCommand);
+  this->Dolly(pow(1.1, this->MotionFactor * 0.2 * this->MouseWheelMotionFactor));
+  this->ReleaseFocus();
+}
+
+//----------------------------------------------------------------------------
+void vtkF3DInteractorStyle::OnMouseWheelBackward()
+{
+  this->FindPokedRenderer(
+    this->Interactor->GetEventPosition()[0], this->Interactor->GetEventPosition()[1]);
+  if (this->CurrentRenderer == nullptr)
+  {
+    return;
+  }
+  this->GrabFocus(this->EventCallbackCommand);
+  this->Dolly(pow(1.1, -0.2 * this->MotionFactor * this->MouseWheelMotionFactor));
+  this->ReleaseFocus();
+}
+
+//----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::Dolly()
 {
   if (this->CameraMovementDisabled || this->InteractionMode == ROTATE_ONLY)
