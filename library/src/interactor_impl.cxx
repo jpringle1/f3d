@@ -148,6 +148,15 @@ public:
     middleButtonReleaseCallback->SetCallback(OnMiddleButtonRelease);
     this->Style->AddObserver(vtkCommand::MiddleButtonReleaseEvent, middleButtonReleaseCallback);
 
+    // Camera interaction (eg. mouse wheel dolly) does not render synchronously,
+    // request a render that will be coalesced by the event loop
+    vtkNew<vtkCallbackCommand> interactionCallback;
+    interactionCallback->SetClientData(this);
+    interactionCallback->SetCallback(
+      [](vtkObject*, unsigned long, void* clientData, void*)
+      { static_cast<internals*>(clientData)->RenderRequested = true; });
+    this->Style->AddObserver(vtkCommand::InteractionEvent, interactionCallback);
+
     this->Recorder = vtkSmartPointer<vtkF3DInteractorEventRecorder>::New();
     this->Recorder->SetInteractor(this->VTKInteractor);
   }

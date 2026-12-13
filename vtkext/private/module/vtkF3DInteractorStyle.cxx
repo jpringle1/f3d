@@ -261,7 +261,32 @@ void vtkF3DInteractorStyle::Dolly(double factor)
   }
   else
   {
-    this->Superclass::Dolly(factor);
+    // Do not call Superclass::Dolly as it renders synchronously on every event.
+    // With fast scrolling, events queue up faster than frames can be rendered,
+    // causing lag and a long delay before stopping. The render is instead
+    // requested through InteractionEvent and coalesced by the interactor loop.
+    vtkRenderer* renderer = this->CurrentRenderer;
+    if (renderer == nullptr)
+    {
+      return;
+    }
+    vtkCamera* cam = renderer->GetActiveCamera();
+    if (cam->GetParallelProjection())
+    {
+      cam->SetParallelScale(cam->GetParallelScale() / factor);
+    }
+    else
+    {
+      cam->Dolly(factor);
+      if (this->AutoAdjustCameraClippingRange)
+      {
+        renderer->ResetCameraClippingRange();
+      }
+    }
+    if (this->Interactor->GetLightFollowCamera())
+    {
+      renderer->UpdateLightsGeometryToFollowCamera();
+    }
   }
   this->InvokeEvent(vtkCommand::InteractionEvent, nullptr);
 }
